@@ -26,9 +26,16 @@ void displayResults(const SystemState& state) {
     }
     if (state.rmseComputed) {
         std::cout << "\nRMSE (lower is better)\n";
-        for (int s = 0; s < SystemState::NUM_SENSORS; ++s)
-            std::cout << "Sensor " << s + 1 << ": " << state.rmseSensor[s] << '\n';
-        std::cout << "Weighted average: " << state.rmseWeighted << '\n'
-                  << "Kalman filter:    " << state.rmseKalman << '\n';
+        for (int s = 0; s < SystemState::NUM_SENSORS; ++s) {
+            std::cout << "Sensor " << s + 1 << ": ";
+            if (state.rmseSensorValid[s]) std::cout << state.rmseSensor[s] << '\n';
+            else std::cout << "N/A (no valid readings)\n";
+        }
+        std::cout << "Weighted average: ";
+        if (state.rmseWeightedValid) std::cout << state.rmseWeighted << '\n';
+        else std::cout << "N/A (no valid readings)\n";
+        std::cout << "Kalman filter:    ";
+        if (state.rmseKalmanValid) std::cout << state.rmseKalman << '\n';
+        else std::cout << "N/A (no valid measurements)\n";
     } else std::cout << "\nRun option 5 to calculate RMSE.\n";
 }
