@@ -46,7 +46,8 @@ void runTests(SystemState& state) {
     kalmanFilter(testState);
     calculateRMSE(testState);
     bool noSensorRmse = true;
-    for (bool valid : testState.rmseSensorValid) noSensorRmse = noSensorRmse && !valid;
+    for (int s = 0; s < SystemState::NUM_SENSORS; ++s)
+        noSensorRmse = noSensorRmse && !testState.rmseSensorValid(s);
     check(noSensorRmse, "sensor RMSE is unavailable when all readings are dropped");
     check(!testState.rmseWeightedValid() && !testState.rmseKalmanValid(),
           "fusion RMSE is unavailable when no valid measurements exist");
