@@ -18,13 +18,13 @@ public:
     static const int NUM_SENSORS = 3;
 
     // T1 output
-    std::vector<double> time;                 // time stamps
-    std::vector<double> truth;                // true positions
+    std::vector<double> time;
+    std::vector<double> truth;
 
     // T2 output: readings[s][k] = sensor s at step k
     std::vector<Reading> readings[NUM_SENSORS];
-    double noiseStd[NUM_SENSORS] = {0.5, 1.0, 2.0};     // per-sensor noise
-    double dropoutProb[NUM_SENSORS] = {0.0, 0.0, 0.0};  // per-sensor dropout chance
+    double noiseStd[NUM_SENSORS] = {0.5, 1.0, 2.0};
+    double dropoutProb[NUM_SENSORS] = {0.0, 0.0, 0.0};
 
     // T3 / T4 output
     std::vector<double> weightedEstimate;
@@ -34,6 +34,9 @@ public:
     double rmseSensor[NUM_SENSORS] = {0, 0, 0};
     double rmseWeighted = 0.0;
     double rmseKalman = 0.0;
+    bool rmseSensorValid[NUM_SENSORS] = {false, false, false};
+    bool rmseWeightedValid = false;
+    bool rmseKalmanValid = false;
     bool rmseComputed = false;
 
     bool hasTrajectory() const { return !truth.empty(); }
