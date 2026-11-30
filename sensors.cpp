@@ -8,11 +8,14 @@ void simulateSensors(SystemState& state) {
     std::uniform_real_distribution<double> chance(0.0, 1.0);
     for (int s = 0; s < SystemState::NUM_SENSORS; ++s) {
         state.readings[s].clear();
-        std::normal_distribution<double> noise(0.0, state.noiseStd[s]);
+        double standardDeviation = state.noiseStd[s];
+        if (standardDeviation < 0.0) standardDeviation = 0.0;
+        std::normal_distribution<double> noise(0.0, standardDeviation > 0.0 ? standardDeviation : 1.0);
         for (double actualPosition : state.truth) {
             Reading reading;
             reading.valid = chance(generator) >= state.dropoutProb[s];
-            reading.value = reading.valid ? actualPosition + noise(generator) : 0.0;
+            double noiseValue = standardDeviation > 0.0 ? noise(generator) : 0.0;
+            reading.value = reading.valid ? actualPosition + noiseValue : 0.0;
             state.readings[s].push_back(reading);
         }
     }
