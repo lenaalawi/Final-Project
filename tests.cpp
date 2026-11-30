@@ -38,6 +38,26 @@ void runTests(SystemState& state) {
     check(testState.rmseComputed && testState.rmseWeighted < 1e-9,
           "RMSE is zero for perfect weighted estimates");
     check(testState.rmseKalman < 1e-9, "Kalman RMSE is zero for perfect measurements");
+
+    // Edge case: no sensor provides any valid measurements.
+    for (int s = 0; s < SystemState::NUM_SENSORS; ++s)
+        for (Reading& reading : testState.readings[s]) reading.valid = false;
+    weightedAverage(testState);
+    kalmanFilter(testState);
+    calculateRMSE(testState);
+    bool noSensorRmse = true;
+    for (bool valid : testState.rmseSensorValid) noSensorRmse = noSensorRmse && !valid;
+    check(noSensorRmse, "sensor RMSE is unavailable when all readings are dropped");
+    check(!testState.rmseWeightedValid && !testState.rmseKalmanValid,
+          "fusion RMSE is unavailable when no valid measurements exist");
+
+    // Edge case: estimates have not been generated.
+    testState.weightedEstimate.clear();
+    testState.kalmanEstimate.clear();
+    calculateRMSE(testState);
+    check(!testState.rmseWeightedValid && !testState.rmseKalmanValid,
+          "fusion RMSE is unavailable when estimates are missing");
+
     if (!state.hasTrajectory()) generateTrajectory(state);
     if (!state.hasSensorData()) simulateSensors(state);
     weightedAverage(state); kalmanFilter(state); calculateRMSE(state);
