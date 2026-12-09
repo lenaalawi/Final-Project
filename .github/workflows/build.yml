@@ -1,0 +1,17 @@
+name: Build and test sensor fusion
+
+on:
+  push:
+    branches: [main, iteration-4-implementation]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with warnings enabled
+        run: make
+      - name: Run integration tests
+        run: printf "8\n9\n" | ./sensor_fusion
